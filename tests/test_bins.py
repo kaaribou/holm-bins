@@ -263,3 +263,24 @@ async def test_ws_save_then_test(hass, freezer, hass_ws_client):
     await hass.async_block_till_done()
     assert hass.states.get("sensor.jaune_prochaine_collecte").attributes["couleur"] == "#43a047"
     assert len(notif) == 2
+
+
+async def test_notification_look(hass, freezer: FrozenDateTimeFactory):
+    """Icône et couleur de la notification (#9) : couleur de la poubelle par défaut, personnalisables, ou aucune."""
+    notif = async_mock_service(hass, "notify", "mobile_app_test")
+    entry = await _setup(hass, freezer, datetime(2026, 11, 17, 18, 58, tzinfo=TZ))   # mardi soir
+    m = entry.runtime_data
+    bins = [{"name": "Grise", "color": "#78828c", "rule": {"type": "weekly", "weekdays": [2], "interval": 1}, "notify": True}]
+    await m.async_replace(bins, {"targets": ["mobile_app_test"], "time": "19:00"})
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    m = hass.config_entries.async_get_entry(entry.entry_id).runtime_data
+    assert m._look(m.bins) == {"notification_icon": "mdi:delete-empty", "color": "#78828c"}
+    await m.async_replace(m.bins, {**m.settings, "notif_icon": "mdi:recycle", "notif_color": "#4CAF50"})
+    assert m._look(m.bins) == {"notification_icon": "mdi:recycle", "color": "#4CAF50"}
+    await m.async_replace(m.bins, {**m.settings, "notif_icon": "", "notif_color": ""})
+    assert m._look(m.bins) == {}
+    await m.async_replace(m.bins, {**m.settings, "notif_icon": "<script>", "notif_color": "rouge"})
+    assert m.settings["notif_icon"] == "" and m.settings["notif_color"] == ""
+    assert await m.async_test_notification() == 1
+    assert "notification_icon" not in notif[-1].data["data"]

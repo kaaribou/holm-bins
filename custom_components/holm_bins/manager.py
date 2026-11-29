@@ -154,6 +154,10 @@ class BinsManager:
                 s[k] = str(s.get(k) or "").strip()[:500]
             for k in ("title_notif", "title_reminder"):
                 s[k] = str(s.get(k) or "").strip()[:120]
+            icon = str(s.get("notif_icon") or "").strip()
+            s["notif_icon"] = icon if re.match(r"^[a-z0-9_-]+:[a-z0-9_-]+$", icon) else ""
+            col = str(s.get("notif_color") or "").strip()
+            s["notif_color"] = col if col == "auto" or re.match(r"^#[0-9a-fA-F]{6}$", col) else ""
             self.settings = s
         self.out = {k: v for k, v in self.out.items() if k in ids}
         await self.async_save()
@@ -357,9 +361,22 @@ class BinsManager:
                  or (t["reminder_title"] if kind == "reminder" else t["title"]))
         msg = self._custom_text(f"text_{key}", bins, names, when, nxt) or t[key].format(bins=names, date=when)
         data = {"title": title, "message": msg,
-                "data": {"tag": "holm_bins", "ttl": 0, "priority": "high", "notification_icon": "mdi:delete-empty",
+                "data": {"tag": "holm_bins", "ttl": 0, "priority": "high", **self._look(bins),
                          "actions": [{"action": f"{ACTION_DONE}|{','.join(b['id'] for b in bins)}", "title": t["done"]}]}}
         self._notify(self.settings.get("targets") or [], data)
+
+    def _look(self, bins: list[dict]) -> dict:
+        """Icône et couleur de la notification (#9) : affichées en grand sur iOS, en petit sur Android."""
+        out = {}
+        icon = self.settings.get("notif_icon", "mdi:delete-empty")
+        if icon:
+            out["notification_icon"] = icon
+        col = self.settings.get("notif_color", "auto")
+        if col == "auto":
+            col = bins[0].get("color") if bins else ""
+        if col:
+            out["color"] = col
+        return out
 
     def _custom_text(self, key: str, bins: list[dict], names: str, when: str, nxt: date) -> str:
         """Texte ou titre personnalisé (réglage `key`), rendu comme un modèle Home Assistant : {{ poubelles }}, {{ date }}, {{ jour }}, {{ liste }},
@@ -397,7 +414,7 @@ class BinsManager:
             when = f"{WEEKDAYS[lang][nxt.weekday()]} {nxt.strftime('%d/%m')}"
             msg = self._custom_text("text_eve", [b], b["name"], when, nxt) or msg
             title = self._custom_text("title_notif", [b], b["name"], when, nxt) or title
-        data = {"title": title, "message": msg, "data": {"tag": "holm_bins_test"}}
+        data = {"title": title, "message": msg, "data": {"tag": "holm_bins_test", **self._look(self.bins[:1])}}
         n = 0
         for target in self.settings.get("targets") or []:
             if self.hass.services.has_service("notify", target):

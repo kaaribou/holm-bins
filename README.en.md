@@ -29,7 +29,12 @@ HOLM Bins knows the collection days of each of your bins: a **recurrence** (ever
 
 > Screenshots are in French; the card follows your Home Assistant profile language.
 
-### 🆕 What's new in 1.3.0
+### 🆕 What's new in 1.4.0
+
+- 🎨 **Notification icon and colour** ([#9](https://github.com/kaaribou/holm-bins/issues/9)): in the Reminders tab, choose the icon (or none) and its colour: **the bin's colour** (default), a custom colour or none. On iPhone, the icon shows large next to the notification. See [Notification icon and colour](#notification-icon-and-colour).
+- Update: **restart Home Assistant** (notifications are sent by the integration), then refresh your browser (Ctrl+F5).
+
+### What's new in 1.3.0
 
 - 🏷️ **Customisable notification titles**: the reminder title (day before and morning) and the follow-up title, with the same variables as the texts. See [Notification titles and texts](#notification-titles-and-texts).
 - 🔲 **Adjustable corner radius**: `border_radius` card option, or `holm-bins-border-radius` theme variable for all your cards. See [Radius and spacing](#radius-and-spacing).
@@ -122,6 +127,7 @@ actions:
 | Setting | Purpose | Default |
 |---|---|---|
 | **Send to** | The notification services that get the reminders (📱 = Home Assistant mobile app) | none |
+| **Notification icon and colour** | The icon shown with the notification and its colour, see below | `mdi:delete-empty`, bin colour |
 | **Reminder the day before at** | Time of the reminder "Tonight: Yellow bin and Green bin (collection tomorrow, Wednesday 18/11)" | 19:00 |
 | **Follow-up if not out at** | Second reminder, only for bins not out yet (tick the box to turn it on) | 21:30 |
 | **Reminder on collection morning at** | Reminder on the day itself, if the bin is still not out (tick box) | off |
@@ -132,6 +138,18 @@ actions:
 Bins of the same collection are grouped into **one notification**. On the mobile app it has a **"Done"** button: it marks those bins as out and the notification is cleared from the other devices. Only bins with **Reminder notification** ticked are announced.
 
 ![Reminder settings](docs/images/reglages-rappels.png)
+
+### Notification icon and colour
+
+![Notification icon and colour](docs/images/notification-icone.png)
+
+- **Icon**: any `mdi:…` icon (preview on the left). Empty = no icon: the app shows its usual icon.
+- **Colour**:
+  - **Bin colour** (default): the colour of the first bin to put out (grey, yellow, green…), to recognise it at a glance;
+  - **Custom**: any colour;
+  - **None**: the app's default colour.
+- **On iPhone**, the icon shows large on the left of the notification, in that colour. **On Android**, it's the small status bar icon, and the colour tints the notification header.
+- The test notification uses this icon and colour too.
 
 ### Notification titles and texts
 

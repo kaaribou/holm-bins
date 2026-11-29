@@ -27,7 +27,12 @@ HOLM Poubelles connaît les jours de collecte de chacune de vos poubelles : une 
 |---|---|
 | ![La carte HOLM Poubelles](docs/images/carte.png) | ![Les états des poubelles](docs/images/apercu-etats.png) |
 
-### 🆕 Nouveautés de la 1.3.0
+### 🆕 Nouveautés de la 1.4.0
+
+- 🎨 **Icône et couleur de la notification** ([#9](https://github.com/kaaribou/holm-bins/issues/9)) : dans l'onglet Rappels, choisissez l'icône (ou aucune) et sa couleur : **celle de la poubelle** (par défaut), une couleur personnalisée ou aucune. Sur iPhone, l'icône s'affiche en grand à côté de la notification. Voir [L'icône et la couleur de la notification](#licône-et-la-couleur-de-la-notification).
+- Mise à jour : **redémarrez Home Assistant** (les notifications sont envoyées par l'intégration), puis rafraîchissez le navigateur (Ctrl+F5).
+
+### Nouveautés de la 1.3.0
 
 - 🏷️ **Titres des notifications personnalisables** : le titre du rappel (la veille et le matin) et celui de la relance, avec les mêmes variables que les textes. Voir [Les titres et textes des notifications](#les-titres-et-textes-des-notifications).
 - 🔲 **Arrondi des bords** réglable : option `border_radius` dans la carte, ou variable de thème `holm-bins-border-radius` pour toutes vos cartes. Voir [Arrondi et espacement](#arrondi-et-espacement).
@@ -120,6 +125,7 @@ Onglet **Rappels** des réglages de la carte :
 | Réglage | Rôle | Par défaut |
 |---|---|---|
 | **Envoyer à** | Les services de notification qui reçoivent les rappels (📱 = application mobile Home Assistant) | aucun |
+| **Icône et couleur de la notification** | L'icône affichée avec la notification et sa couleur, voir ci-dessous | `mdi:delete-empty`, couleur de la poubelle |
 | **Rappel la veille à** | Heure du rappel « Ce soir : Poubelle Jaune et Poubelle Verte (collecte demain, mercredi 18/11) » | 19:00 |
 | **Relance si pas sortie à** | Deuxième rappel, seulement pour les poubelles pas encore sorties (case à cocher pour l'activer) | 21:30 |
 | **Rappel le matin de la collecte à** | Rappel le jour même, si la poubelle n'est toujours pas sortie (case à cocher) | désactivé |
@@ -130,6 +136,18 @@ Onglet **Rappels** des réglages de la carte :
 Les poubelles d'une même collecte sont regroupées dans **une seule notification**. Sur l'application mobile, elle porte un bouton **« C'est fait »** : il marque ces poubelles comme sorties et la notification disparaît des autres appareils. Seules les poubelles dont **Notification de rappel** est cochée sont annoncées.
 
 ![Les réglages des rappels](docs/images/reglages-rappels.png)
+
+### L'icône et la couleur de la notification
+
+![L'icône et la couleur de la notification](docs/images/notification-icone.png)
+
+- **Icône** : n'importe quelle icône `mdi:…` (l'aperçu s'affiche à gauche). Vide = pas d'icône : l'application affiche alors son icône habituelle.
+- **Couleur** :
+  - **Couleur de la poubelle** (par défaut) : la couleur de la première poubelle à sortir (gris, jaune, vert…), pour la reconnaître d'un coup d'œil ;
+  - **Personnalisée** : une couleur au choix ;
+  - **Aucune** : la couleur par défaut de l'application.
+- **Sur iPhone**, l'icône s'affiche en grand à gauche de la notification, dans cette couleur. **Sur Android**, c'est la petite icône de la barre d'état, et la couleur teinte l'en-tête de la notification.
+- La notification de test utilise aussi cette icône et cette couleur.
 
 ### Les titres et textes des notifications
 

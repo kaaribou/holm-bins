@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+- **Icône et couleur de la notification** ([#9](https://github.com/kaaribou/holm-bins/issues/9)) : nouveaux réglages `notif_icon` (icône MDI, vide = aucune ; `mdi:delete-empty` par défaut) et `notif_color` (`auto` = couleur de la première poubelle à sortir, par défaut ; `#rrggbb` ; vide = aucune), envoyés comme `notification_icon` et `color` avec les rappels, la relance et la notification de test. Réglables dans l'onglet Rappels, avec aperçu de l'icône.
+- Capture des réglages des rappels mise à jour. Traductions dans les 8 langues.
+
 ## 1.3.0
 - **Titres des notifications personnalisables** ([#7](https://github.com/kaaribou/holm-bins/issues/7)) : « Titre — la veille et le matin » et « Titre — relance » dans l'onglet Rappels (réglages `title_notif` et `title_reminder`), modèles Home Assistant avec les mêmes variables que les textes. Vide ou en erreur : titre par défaut. La notification de test utilise le titre personnalisé.
 - **Arrondi des bords** ([#6](https://github.com/kaaribou/holm-bins/issues/6)) : option `border_radius` (aussi dans l'éditeur) et variable de thème `holm-bins-border-radius` ; sinon l'arrondi du thème.

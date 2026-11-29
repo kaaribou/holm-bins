@@ -1,12 +1,17 @@
 /* HOLM Poubelles — carte des collectes — https://github.com/kaaribou/holm-bins — licence MIT
  * HOLM — Home Orchestration & Living Management */
 (() => {
-  const VERSION = "1.3.0";
+  const VERSION = "1.4.0";
   // ---- HOLM i18n : textes écrits en français, traduits à l'affichage (en, de, es, it, nl, pt, pl) ----
   const HOLM_LANGS = ["en", "de", "es", "it", "nl", "pt", "pl"];
   const LANG_NAMES = { fr: "Français", en: "English", de: "Deutsch", es: "Español", it: "Italiano", nl: "Nederlands", pt: "Português", pl: "Polski" };
   const LOCALES = { fr: "fr-FR", en: "en-GB", de: "de-DE", es: "es-ES", it: "it-IT", nl: "nl-NL", pt: "pt-PT", pl: "pl-PL" };
   const I18N = {
+    "Icône et couleur de la notification": ["Notification icon and colour", "Symbol und Farbe der Benachrichtigung", "Icono y color de la notificación", "Icona e colore della notifica", "Pictogram en kleur van de melding", "Ícone e cor da notificação", "Ikona i kolor powiadomienia"],
+    "Sur iPhone, l'icône s'affiche en grand à côté de la notification, dans la couleur choisie ; sur Android, c'est la petite icône de la barre d'état.": ["On iPhone, the icon shows large next to the notification, in the chosen colour; on Android, it's the small status bar icon.", "Auf dem iPhone erscheint das Symbol groß neben der Benachrichtigung in der gewählten Farbe; auf Android ist es das kleine Symbol in der Statusleiste.", "En iPhone, el icono se muestra grande junto a la notificación, en el color elegido; en Android, es el pequeño icono de la barra de estado.", "Su iPhone l'icona appare grande accanto alla notifica, nel colore scelto; su Android è la piccola icona della barra di stato.", "Op de iPhone staat het pictogram groot naast de melding, in de gekozen kleur; op Android is het het kleine pictogram in de statusbalk.", "No iPhone, o ícone aparece grande ao lado da notificação, na cor escolhida; no Android, é o pequeno ícone da barra de estado.", "Na iPhonie ikona wyświetla się duża obok powiadomienia, w wybranym kolorze; na Androidzie to mała ikona na pasku stanu."],
+    "Icône (vide = aucune)": ["Icon (empty = none)", "Symbol (leer = keins)", "Icono (vacío = ninguno)", "Icona (vuoto = nessuna)", "Pictogram (leeg = geen)", "Ícone (vazio = nenhum)", "Ikona (puste = brak)"],
+    "Couleur de la poubelle": ["Bin colour", "Farbe der Tonne", "Color del cubo", "Colore del bidone", "Kleur van de container", "Cor do contentor", "Kolor pojemnika"],
+    "Personnalisée": ["Custom", "Eigene", "Personalizado", "Personalizzato", "Aangepast", "Personalizada", "Własny"],
     "Ce soir : {bins} (collecte demain, {date}).": ["Tonight: {bins} (collection tomorrow, {date}).", "Heute Abend: {bins} (Abholung morgen, {date}).", "Esta noche: {bins} (recogida mañana, {date}).", "Stasera: {bins} (raccolta domani, {date}).", "Vanavond: {bins} (ophaling morgen, {date}).", "Esta noite: {bins} (recolha amanhã, {date}).", "Dziś wieczorem: {bins} (odbiór jutro, {date})."],
     "Aujourd'hui : {bins} (collecte ce jour).": ["Today: {bins} (collection today).", "Heute: {bins} (Abholung heute).", "Hoy: {bins} (recogida hoy).", "Oggi: {bins} (raccolta oggi).", "Vandaag: {bins} (ophaling vandaag).", "Hoje: {bins} (recolha hoje).", "Dziś: {bins} (odbiór dzisiaj)."],
     "Pas encore sortie : {bins}.": ["Not out yet: {bins}.", "Noch nicht draußen: {bins}.", "Aún sin sacar: {bins}.", "Non ancora fuori: {bins}.", "Nog niet buiten: {bins}.", "Ainda por pôr: {bins}.", "Jeszcze nie wystawione: {bins}."],
@@ -380,6 +385,17 @@
         const ordered = [...svcs.filter((x) => x.startsWith("mobile_app_")), ...svcs.filter((x) => !x.startsWith("mobile_app_"))];
         body = `<div class="hint">${_("Les rappels partent pour les poubelles dont la notification est activée. Le bouton « C'est fait » de la notification marque les poubelles comme sorties.")}</div>
           <div class="fl"><label>${_("Envoyer à")}</label><div class="chips">${ordered.map((x) => `<label class="chip ${s.targets.includes(x) ? "on" : ""}"><input type="checkbox" data-t="${esc(x)}" ${s.targets.includes(x) ? "checked" : ""}>${esc(x.replace(/^mobile_app_/, "📱 "))}</label>`).join("") || `<i>${_("Aucun service de notification")}</i>`}</div></div>
+          <div class="fl"><label>${_("Icône et couleur de la notification")}</label></div>
+          <div class="hint">${_("Sur iPhone, l'icône s'affiche en grand à côté de la notification, dans la couleur choisie ; sur Android, c'est la petite icône de la barre d'état.")}</div>
+          <div class="grid2">
+            <label class="fl"><span>${_("Icône (vide = aucune)")}</span><span class="row"><ha-icon class="nip" icon="${esc(s.notif_icon || "mdi:bell-off-outline")}" style="color:${esc(/^#/.test(s.notif_color || "") ? s.notif_color : "inherit")}"></ha-icon><input type="text" data-s="notif_icon" placeholder="mdi:delete-empty" value="${esc(s.notif_icon == null ? "mdi:delete-empty" : s.notif_icon)}"></span></label>
+            <label class="fl"><span>${_("Couleur")}</span><span class="row"><select data-ncm>
+              <option value="auto" ${(s.notif_color ?? "auto") === "auto" ? "selected" : ""}>${_("Couleur de la poubelle")}</option>
+              <option value="none" ${s.notif_color === "" ? "selected" : ""}>${_("Aucune")}</option>
+              <option value="custom" ${/^#/.test(s.notif_color || "") ? "selected" : ""}>${_("Personnalisée")}</option></select>
+              <input type="color" data-ncol value="${esc(/^#/.test(s.notif_color || "") ? s.notif_color : "#4caf50")}" ${/^#/.test(s.notif_color || "") ? "" : "hidden"}></span></label>
+          </div>
+          <div class="sep"></div>
           <div class="grid2">
             <label class="fl"><span>${_("Rappel la veille à")}</span><input type="time" data-s="time" value="${esc(s.time)}"></label>
             <label class="fl"><span>${_("Relance si pas sortie à")}</span><span class="row"><input type="time" data-s="reminder" value="${esc(s.reminder)}" ${s.reminder ? "" : "disabled"}><input type="checkbox" data-on="reminder" ${s.reminder ? "checked" : ""}></span></label>
@@ -473,6 +489,13 @@
       // ---- rappels ----
       box.querySelectorAll("[data-t]").forEach((c) => c.addEventListener("change", () => { const t = c.dataset.t; s.targets = c.checked ? [...new Set([...s.targets, t])] : s.targets.filter((x) => x !== t); c.closest(".chip").classList.toggle("on", c.checked); }));
       box.querySelectorAll("[data-s]").forEach((inp) => inp.addEventListener("change", () => { s[inp.dataset.s] = inp.value; }));
+      const nip = box.querySelector(".nip"), ni = box.querySelector('[data-s="notif_icon"]'), ncm = box.querySelector("[data-ncm]"), ncol = box.querySelector("[data-ncol]");
+      if (ni) ni.addEventListener("input", () => { s.notif_icon = ni.value.trim(); nip.setAttribute("icon", s.notif_icon || "mdi:bell-off-outline"); });
+      if (ncm) ncm.addEventListener("change", () => {
+        s.notif_color = ncm.value === "auto" ? "auto" : ncm.value === "none" ? "" : ncol.value;
+        ncol.hidden = ncm.value !== "custom"; nip.style.color = ncm.value === "custom" ? ncol.value : "inherit";
+      });
+      if (ncol) ncol.addEventListener("input", () => { s.notif_color = ncol.value; nip.style.color = ncol.value; });
       box.querySelectorAll("[data-on]").forEach((c) => c.addEventListener("change", () => { const k = c.dataset.on, inp = box.querySelector(`[data-s="${k}"]`); inp.disabled = !c.checked; s[k] = c.checked ? inp.value : ""; }));
       const test = box.querySelector(".test");
       if (test) test.addEventListener("click", async () => {

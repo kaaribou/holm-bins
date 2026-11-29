@@ -1,6 +1,6 @@
 """Constantes de HOLM Poubelles."""
 DOMAIN = "holm_bins"
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 NAME = "HOLM Poubelles"
 
 STORE_KEY = "holm_bins.data"
@@ -48,6 +48,10 @@ DEFAULT_SETTINGS = {
     # titres personnalisés (vide = titre par défaut), mêmes variables que les textes
     "title_notif": "",      # rappel de la veille et du matin de la collecte
     "title_reminder": "",   # relance
+    # apparence de la notification (#9) : icône MDI (vide = aucune) et couleur
+    # (« auto » = couleur de la première poubelle à sortir, vide = aucune, sinon #rrggbb)
+    "notif_icon": "mdi:delete-empty",
+    "notif_color": "auto",
 }
 
 DEFAULT_BIN = {
