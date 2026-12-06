@@ -1,7 +1,7 @@
 /* HOLM Poubelles — carte des collectes — https://github.com/kaaribou/holm-bins — licence MIT
  * HOLM — Home Orchestration & Living Management */
 (() => {
-  const VERSION = "1.4.0";
+  const VERSION = "1.4.1";
   // ---- HOLM i18n : textes écrits en français, traduits à l'affichage (en, de, es, it, nl, pt, pl) ----
   const HOLM_LANGS = ["en", "de", "es", "it", "nl", "pt", "pl"];
   const LANG_NAMES = { fr: "Français", en: "English", de: "Deutsch", es: "Español", it: "Italiano", nl: "Nederlands", pt: "Português", pl: "Polski" };
@@ -420,7 +420,7 @@
       const svcs = this._cfg.notify_services || [], ct = s.camera_targets || [];
       const ordered = [...svcs.filter((x) => x.startsWith("mobile_app_")), ...svcs.filter((x) => !x.startsWith("mobile_app_"))];
       const lc = this._cfg.last_check || {}, names = Object.fromEntries((this._draft.bins || []).map((b) => [b.id, b.name]));
-      const last = lc.time ? `<div class="camres"><img src="${esc(lc.image || "")}?v=${encodeURIComponent(lc.time)}" alt="" onerror="this.style.display='none'">
+      const last = lc.time ? `<div class="camres"><img src="${esc(lc.image || "")}" alt="" onerror="this.style.display='none'">
         <div><b>${_("Dernière vérification")}</b> · ${esc(new Date(lc.time).toLocaleString(NUMLOC, { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }))}
         ${lc.error ? `<div class="bad">${esc(lc.error)}</div>` : `<div class="okc">✓ ${_("Vues")} : ${esc((lc.seen || []).map((x) => names[x] || x).join(", ") || "—")}</div>
         <div class="bad">✗ ${_("Pas vues")} : ${esc((lc.missing || []).map((x) => names[x] || x).join(", ") || "—")}</div>`}</div></div>` : "";

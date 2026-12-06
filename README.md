@@ -27,7 +27,12 @@ HOLM Poubelles connaît les jours de collecte de chacune de vos poubelles : une 
 |---|---|
 | ![La carte HOLM Poubelles](docs/images/carte.png) | ![Les états des poubelles](docs/images/apercu-etats.png) |
 
-### 🆕 Nouveautés de la 1.4.0
+### 🆕 Nouveautés de la 1.4.1
+
+- 🔒 **La photo de la caméra n'est plus publique** ([#10](https://github.com/kaaribou/holm-bins/issues/10)) : elle était enregistrée dans `www`, donc lisible par n'importe qui connaissant l'adresse, sans connexion (Spook le signalait). Elle est maintenant rangée dans le dossier privé `.storage/holm_bins/` de Home Assistant et servie seulement aux utilisateurs connectés, ou par une adresse signée qui expire : 1 h pour la carte, 24 h pour la notification et l'évènement. L'ancienne photo de `www/holm_bins/` est effacée au démarrage.
+- Mise à jour : **redémarrez Home Assistant**, puis rafraîchissez le navigateur (Ctrl+F5).
+
+### Nouveautés de la 1.4.0
 
 - 🎨 **Icône et couleur de la notification** ([#9](https://github.com/kaaribou/holm-bins/issues/9)) : dans l'onglet Rappels, choisissez l'icône (ou aucune) et sa couleur : **celle de la poubelle** (par défaut), une couleur personnalisée ou aucune. Sur iPhone, l'icône s'affiche en grand à côté de la notification. Voir [L'icône et la couleur de la notification](#licône-et-la-couleur-de-la-notification).
 - Mise à jour : **redémarrez Home Assistant** (les notifications sont envoyées par l'intégration), puis rafraîchissez le navigateur (Ctrl+F5).
@@ -196,7 +201,7 @@ Vous sortez les poubelles la veille au soir ? Une caméra qui voit l'entrée peu
 | **Vérifier maintenant (test)** | Enregistre les réglages, prend une photo et interroge l'IA tout de suite, sans marquer de poubelle ni envoyer d'alerte | |
 | **Dernière vérification** | La photo de la dernière vérification, son heure, les poubelles vues ✓ et pas vues ✗ (ou l'erreur rencontrée) | |
 
-**Ce qui se passe** : la vérification ne porte que sur les poubelles à sortir et pas encore marquées sorties. La tâche IA reçoit la photo et la liste des poubelles (nom, couleur, style) et répond, pour chacune, si elle est visible. Les poubelles vues sont **marquées sorties** : plus de relance pour elles. Pour les autres, l'**alerte** part. Un évènement `holm_bins_verification` (`seen`, `missing`, `names_missing`, `image`, `error`) permet d'ajouter vos propres annonces (LaMetric, TTS…). La photo est enregistrée dans `www/holm_bins/derniere_verification.jpg`.
+**Ce qui se passe** : la vérification ne porte que sur les poubelles à sortir et pas encore marquées sorties. La tâche IA reçoit la photo et la liste des poubelles (nom, couleur, style) et répond, pour chacune, si elle est visible. Les poubelles vues sont **marquées sorties** : plus de relance pour elles. Pour les autres, l'**alerte** part. Un évènement `holm_bins_verification` (`seen`, `missing`, `names_missing`, `image`, `error`) permet d'ajouter vos propres annonces (LaMetric, TTS…). La photo est enregistrée dans le dossier privé `.storage/holm_bins/derniere_verification.jpg` (pas dans `www` : elle n'est pas publique). Elle est lisible à l'adresse `/api/holm_bins/derniere_verification.jpg` par un utilisateur connecté ; l'`image` de l'évènement et celle de l'alerte sont une adresse signée valable 24 h, utilisable telle quelle dans une notification de l'application compagnon.
 
 > Il faut une intégration qui fournit une **tâche IA** (*Paramètres → Appareils et services*, par exemple Google Gemini ou OpenAI). La qualité dépend de la caméra et de l'éclairage : de nuit, une caméra infrarouge rend les couleurs difficiles à distinguer.
 

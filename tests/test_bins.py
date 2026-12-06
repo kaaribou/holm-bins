@@ -139,17 +139,26 @@ async def test_import_calendar(hass, freezer):
     assert hass.states.get(f"sensor.{b['id']}_prochaine_collecte").state == "2026-11-25"
 
 
-async def test_camera_check(hass, freezer):
+async def test_camera_check(hass, freezer, hass_client_no_auth):
+    import os
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
     from homeassistant.core import SupportsResponse
     calls = {"snap": [], "ai": []}
 
-    async def snap(call):
-        calls["snap"].append(call.data)
+    async def snap(hass_, entity_id, timeout=10):
+        calls["snap"].append(entity_id)
+        return SimpleNamespace(content_type="image/jpeg", content=b"\xff\xd8JPEG-TEST")
 
     async def gen(call):
         calls["ai"].append(call.data)
         return {"conversation_id": "x", "data": {"poubelle_jaune": True, "poubelle_verte": False}}
-    hass.services.async_register("camera", "snapshot", snap)
+    old = hass.config.path("www/holm_bins/derniere_verification.jpg")   # photo laissée par la 1.4.0 (#10)
+    os.makedirs(os.path.dirname(old), exist_ok=True)
+    open(old, "wb").write(b"old")
+    patcher = patch("homeassistant.components.camera.async_get_image", snap)
+    patcher.start()
     hass.services.async_register("ai_task", "generate_data", gen, supports_response=SupportsResponse.ONLY)
     notif = async_mock_service(hass, "notify", "mobile_app_test")
     entry = await _setup(hass, freezer, datetime(2026, 11, 17, 19, 30, tzinfo=TZ))
@@ -172,12 +181,22 @@ async def test_camera_check(hass, freezer):
     assert hass.states.get("switch.poubelle_jaune_sortie").state == "on"
     assert hass.states.get("switch.poubelle_verte_sortie").state == "off"
     alerts = [c for c in notif if "Poubelle Verte" in c.data.get("message", "")]
-    assert alerts and alerts[0].data["data"]["image"].startswith("/local/holm_bins/"), [c.data for c in notif]
+    img = alerts[0].data["data"]["image"] if alerts else ""
+    assert img.startswith("/api/holm_bins/derniere_verification.jpg?authSig="), [c.data for c in notif]
     assert events and events[0]["missing"] == ["poubelle_verte"]
+    # photo hors de www (#10), servie seulement aux utilisateurs connectés ou par adresse signée
+    assert not os.path.exists(old)
+    assert open(hass.config.path(".storage/holm_bins/derniere_verification.jpg"), "rb").read() == b"\xff\xd8JPEG-TEST"
+    anon = await hass_client_no_auth()
+    assert (await anon.get("/api/holm_bins/derniere_verification.jpg")).status == 401
+    assert (await anon.get("/local/holm_bins/derniere_verification.jpg")).status == 404
+    r = await anon.get(img)
+    assert r.status == 200 and await r.read() == b"\xff\xd8JPEG-TEST"
     # test manuel : rien n'est marqué, pas d'alerte
     n = len(notif)
     r = await m.async_camera_check(force=True)
     assert r["missing"] == ["poubelle_verte"] and len(notif) == n
+    patcher.stop()
 
 
 async def test_shared_calendar_keyword(hass, freezer):

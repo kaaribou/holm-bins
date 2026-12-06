@@ -29,7 +29,12 @@ HOLM Bins knows the collection days of each of your bins: a **recurrence** (ever
 
 > Screenshots are in French; the card follows your Home Assistant profile language.
 
-### 🆕 What's new in 1.4.0
+### 🆕 What's new in 1.4.1
+
+- 🔒 **The camera photo is no longer public** ([#10](https://github.com/kaaribou/holm-bins/issues/10)): it was saved in `www`, so anyone knowing the address could read it without signing in (Spook flagged it). It is now kept in Home Assistant's private `.storage/holm_bins/` folder and served only to signed-in users, or through a signed address that expires: 1 h for the card, 24 h for the notification and the event. The old photo in `www/holm_bins/` is deleted at startup.
+- Update: **restart Home Assistant**, then refresh your browser (Ctrl+F5).
+
+### What's new in 1.4.0
 
 - 🎨 **Notification icon and colour** ([#9](https://github.com/kaaribou/holm-bins/issues/9)): in the Reminders tab, choose the icon (or none) and its colour: **the bin's colour** (default), a custom colour or none. On iPhone, the icon shows large next to the notification. See [Notification icon and colour](#notification-icon-and-colour).
 - Update: **restart Home Assistant** (notifications are sent by the integration), then refresh your browser (Ctrl+F5).
@@ -201,7 +206,7 @@ Do you put the bins out the evening before? A camera that sees the entrance can 
 | **Check now (test)** | Saves the settings, takes a photo and asks the AI right away, without marking any bin or sending an alert | |
 | **Last check** | The photo of the last check, its time, bins seen ✓ and not seen ✗ (or the error met) | |
 
-**What happens**: only bins that are due and not yet marked out are checked. The AI task gets the photo and the list of bins (name, colour, style) and answers, for each, whether it is visible. Bins it sees are **marked out**: no more follow-ups for them. For the others, the **alert** is sent. A `holm_bins_verification` event (`seen`, `missing`, `names_missing`, `image`, `error`) lets you add your own announcements (LaMetric, TTS…). The photo is saved to `www/holm_bins/derniere_verification.jpg`.
+**What happens**: only bins that are due and not yet marked out are checked. The AI task gets the photo and the list of bins (name, colour, style) and answers, for each, whether it is visible. Bins it sees are **marked out**: no more follow-ups for them. For the others, the **alert** is sent. A `holm_bins_verification` event (`seen`, `missing`, `names_missing`, `image`, `error`) lets you add your own announcements (LaMetric, TTS…). The photo is saved to the private folder `.storage/holm_bins/derniere_verification.jpg` (not in `www`: it is not public). Signed-in users can read it at `/api/holm_bins/derniere_verification.jpg`; the event's `image` and the alert's image are a signed address valid for 24 h, usable as is in a companion app notification.
 
 > You need an integration that provides an **AI task** (*Settings → Devices & services*, e.g. Google Gemini or OpenAI). Results depend on the camera and the lighting: at night, an infrared camera makes colours hard to tell apart.
 

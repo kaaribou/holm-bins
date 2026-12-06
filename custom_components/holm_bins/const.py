@@ -1,6 +1,6 @@
 """Constantes de HOLM Poubelles."""
 DOMAIN = "holm_bins"
-VERSION = "1.4.0"
+VERSION = "1.4.1"
 NAME = "HOLM Poubelles"
 
 STORE_KEY = "holm_bins.data"
@@ -78,8 +78,11 @@ ACTION_DONE = "HOLM_BINS_DONE"
 EVENT_NOTIFY_ACTION = "mobile_app_notification_action"
 EVENT_DUE = "holm_bins_a_sortir"
 EVENT_CHECK = "holm_bins_verification"
-SNAPSHOT = "www/holm_bins/derniere_verification.jpg"
-SNAPSHOT_URL = "/local/holm_bins/derniere_verification.jpg"
+# photo de la dernière vérification : hors de « www » (servi sans authentification, #10),
+# lue via une adresse de l'API réservée aux utilisateurs connectés ou signée pour un temps limité
+SNAPSHOT = ".storage/holm_bins/derniere_verification.jpg"
+SNAPSHOT_URL = "/api/holm_bins/derniere_verification.jpg"
+SNAPSHOT_OLD = "www/holm_bins/derniere_verification.jpg"   # emplacement jusqu'à la 1.4.0
 
 STATIC_PATH = "/holm_bins_static"
 CARD_NAME = "holm-bins-card.js"

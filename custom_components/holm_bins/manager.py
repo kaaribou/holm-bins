@@ -79,6 +79,13 @@ def clean_bin(raw: dict, existing_ids: set[str]) -> dict:
     return b
 
 
+def signed_snapshot(hass: HomeAssistant, hours: int = 24) -> str:
+    """Adresse de la photo lisible sans connexion pendant `hours` heures (notification, évènement)."""
+    from homeassistant.components.http.auth import async_sign_path  # noqa: PLC0415
+
+    return async_sign_path(hass, SNAPSHOT_URL, timedelta(hours=hours))
+
+
 class BinsManager:
     def __init__(self, hass: HomeAssistant, entry) -> None:
         self.hass = hass
@@ -438,9 +445,16 @@ class BinsManager:
         now = dt_util.now()
         result: dict = {"time": now.isoformat(timespec="minutes"), "seen": [], "missing": [], "error": None, "image": SNAPSHOT_URL}
         try:
+            from homeassistant.components.camera import async_get_image  # noqa: PLC0415
+
+            image = await async_get_image(self.hass, cam, timeout=15)
             path = self.hass.config.path(SNAPSHOT)
-            await self.hass.async_add_executor_job(lambda: os.makedirs(os.path.dirname(path), exist_ok=True))
-            await self.hass.services.async_call("camera", "snapshot", {"entity_id": cam, "filename": path}, blocking=True)
+
+            def _write() -> None:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as fh:
+                    fh.write(image.content)
+            await self.hass.async_add_executor_job(_write)
             names = "\n".join(f"- {b['id']} : {b['name']} (couleur {b['color']}, {b['style'].replace('_', ' ')})" for b in bins)
             data = {
                 "task_name": "HOLM Poubelles",
@@ -467,12 +481,12 @@ class BinsManager:
         await self.async_save()
         names = {b["id"]: b["name"] for b in self.bins}
         self.hass.bus.async_fire(EVENT_CHECK, {"seen": result["seen"], "missing": result["missing"], "names_missing": [names[i] for i in result["missing"]],
-                                               "error": result["error"], "image": SNAPSHOT_URL, "test": force})
+                                               "error": result["error"], "image": signed_snapshot(self.hass), "test": force})
         if result["missing"] and s.get("camera_alert", True) and not result["error"] and not force:
             lang = self._lang()
             t = NOTIF[lang]
             data = {"title": t["cam_title"], "message": t["cam_missing"].format(bins=self._join([names[i] for i in result["missing"]], lang)),
-                    "data": {"tag": "holm_bins", "ttl": 0, "priority": "high", "image": f"{SNAPSHOT_URL}?v={int(now.timestamp())}",
+                    "data": {"tag": "holm_bins", "ttl": 0, "priority": "high", "image": signed_snapshot(self.hass),
                              "notification_icon": "mdi:cctv", "push": {"interruption-level": "time-sensitive"},
                              "actions": [{"action": f"{ACTION_DONE}|{','.join(result['missing'])}", "title": t["done"]}]}}
             self._notify(s.get("camera_targets") or s.get("targets") or [], data)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.1
+- **Photo de la vérification caméra hors de `www`** ([#10](https://github.com/kaaribou/holm-bins/issues/10)) : elle était servie sans authentification (`/local/holm_bins/derniere_verification.jpg`). Elle est maintenant enregistrée dans `.storage/holm_bins/derniere_verification.jpg` et servie par `/api/holm_bins/derniere_verification.jpg`, réservé aux utilisateurs connectés. La carte reçoit une adresse signée valable 1 h ; l'alerte et l'évènement `holm_bins_verification` (`image`) une adresse signée valable 24 h.
+- La photo est prise directement auprès de la caméra (plus par le service `camera.snapshot`, qui n'écrit que dans les dossiers autorisés comme `www`).
+- L'ancienne photo `www/holm_bins/derniere_verification.jpg` (et le dossier s'il est vide) est supprimée au démarrage.
+- ⚠️ Si une de vos automatisations utilisait l'adresse `/local/holm_bins/derniere_verification.jpg`, utilisez à la place `trigger.event.data.image` de l'évènement `holm_bins_verification`.
+
 ## 1.4.0
 - **Icône et couleur de la notification** ([#9](https://github.com/kaaribou/holm-bins/issues/9)) : nouveaux réglages `notif_icon` (icône MDI, vide = aucune ; `mdi:delete-empty` par défaut) et `notif_color` (`auto` = couleur de la première poubelle à sortir, par défaut ; `#rrggbb` ; vide = aucune), envoyés comme `notification_icon` et `color` avec les rappels, la relance et la notification de test. Réglables dans l'onglet Rappels, avec aperçu de l'icône.
 - Capture des réglages des rappels mise à jour. Traductions dans les 8 langues.
